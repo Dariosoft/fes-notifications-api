@@ -38,6 +38,16 @@ class FeedEventEnvelopeCodecTest {
     }
 
     @Test
+    void decodesAnOrderPaidEnvelope() {
+        String payload = validPayload().replace("order.placed", "order.paid");
+
+        FeedEventEnvelope envelope = codec.decode(payload);
+
+        assertThat(envelope.eventType()).isEqualTo("order.paid");
+        assertThat(envelope.orderId()).isEqualTo(ORDER_ID);
+    }
+
+    @Test
     void rejectsAnEnvelopeWithoutTenant() {
         String payload = "{\"eventId\":\"" + EVENT_ID + "\",\"orderId\":\"" + ORDER_ID + "\","
                 + "\"eventType\":\"order.placed\",\"occurredAt\":\"" + OCCURRED_AT + "\"}";

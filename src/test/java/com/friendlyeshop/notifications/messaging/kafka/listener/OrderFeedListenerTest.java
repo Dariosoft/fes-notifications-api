@@ -78,4 +78,30 @@ class OrderFeedListenerTest {
 
         verifyNoInteractions(feedService, feedBroker);
     }
+
+    @Test
+    void publishesOrderPaidToTheFeed() {
+        publishesLifecycleEvent("order.paid");
+    }
+
+    @Test
+    void publishesOrderCancelledToTheFeed() {
+        publishesLifecycleEvent("order.cancelled");
+    }
+
+    private void publishesLifecycleEvent(String eventType) {
+        FeedEventEnvelope lifecycle = new FeedEventEnvelope(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                eventType,
+                Instant.now(),
+                PAYLOAD);
+        when(codec.decode(PAYLOAD)).thenReturn(lifecycle);
+        when(feedService.record(any(FeedEvent.class))).thenReturn(true);
+
+        listener.onOrderEvent(PAYLOAD);
+
+        verify(feedBroker).publish(any(FeedEvent.class));
+    }
 }

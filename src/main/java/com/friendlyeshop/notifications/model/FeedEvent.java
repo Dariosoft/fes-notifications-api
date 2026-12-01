@@ -1,6 +1,6 @@
 package com.friendlyeshop.notifications.model;
 
-import com.friendlyeshop.notifications.messaging.kafka.model.FeedEventEnvelope;
+import com.friendlyeshop.notifications.messaging.kafka.model.dto.FeedEventEnvelope;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

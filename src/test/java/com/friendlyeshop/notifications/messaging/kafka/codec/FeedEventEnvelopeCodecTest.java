@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.friendlyeshop.notifications.exception.InvalidFeedEventException;
-import com.friendlyeshop.notifications.messaging.kafka.model.FeedEventEnvelope;
+import com.friendlyeshop.notifications.messaging.kafka.model.dto.FeedEventEnvelope;
 import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;

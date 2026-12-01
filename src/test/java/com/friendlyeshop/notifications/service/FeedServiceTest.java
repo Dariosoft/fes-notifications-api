@@ -6,7 +6,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.friendlyeshop.notifications.messaging.kafka.model.FeedEventEnvelope;
+import com.friendlyeshop.notifications.messaging.kafka.model.dto.FeedEventEnvelope;
 import com.friendlyeshop.notifications.model.FeedEvent;
 import com.friendlyeshop.notifications.repository.FeedEventRepository;
 import java.time.Instant;

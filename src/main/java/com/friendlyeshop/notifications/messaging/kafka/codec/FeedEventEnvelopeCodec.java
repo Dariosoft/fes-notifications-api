@@ -1,7 +1,7 @@
 package com.friendlyeshop.notifications.messaging.kafka.codec;
 
 import com.friendlyeshop.notifications.exception.InvalidFeedEventException;
-import com.friendlyeshop.notifications.messaging.kafka.model.FeedEventEnvelope;
+import com.friendlyeshop.notifications.messaging.kafka.model.dto.FeedEventEnvelope;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.UUID;

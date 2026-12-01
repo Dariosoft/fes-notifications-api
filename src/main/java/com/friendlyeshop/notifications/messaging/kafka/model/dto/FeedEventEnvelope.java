@@ -1,4 +1,4 @@
-package com.friendlyeshop.notifications.messaging.kafka.model;
+package com.friendlyeshop.notifications.messaging.kafka.model.dto;
 
 import java.time.Instant;
 import java.util.UUID;

@@ -8,7 +8,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-import com.friendlyeshop.notifications.messaging.kafka.model.FeedEventEnvelope;
+import com.friendlyeshop.notifications.messaging.kafka.model.dto.FeedEventEnvelope;
 import com.friendlyeshop.notifications.model.FeedEvent;
 import java.io.IOException;
 import java.time.Instant;

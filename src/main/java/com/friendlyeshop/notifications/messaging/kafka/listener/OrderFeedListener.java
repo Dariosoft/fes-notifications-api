@@ -3,7 +3,7 @@ package com.friendlyeshop.notifications.messaging.kafka.listener;
 import com.friendlyeshop.notifications.config.FeedBroker;
 import com.friendlyeshop.notifications.exception.InvalidFeedEventException;
 import com.friendlyeshop.notifications.messaging.kafka.codec.FeedEventEnvelopeCodec;
-import com.friendlyeshop.notifications.messaging.kafka.model.FeedEventEnvelope;
+import com.friendlyeshop.notifications.messaging.kafka.model.dto.FeedEventEnvelope;
 import com.friendlyeshop.notifications.model.FeedEvent;
 import com.friendlyeshop.notifications.service.FeedService;
 import org.slf4j.Logger;

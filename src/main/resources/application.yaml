@@ -48,3 +48,11 @@ app:
   feed:
     replay-size: 100
     timeout-ms: 1800000
+  smtp:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    from: ${SMTP_FROM:no-reply@friendly-e-shop.cloud}
+    from-name: ${SMTP_FROM_NAME:Friendly E-Shop}
+    starttls: ${SMTP_STARTTLS:false}

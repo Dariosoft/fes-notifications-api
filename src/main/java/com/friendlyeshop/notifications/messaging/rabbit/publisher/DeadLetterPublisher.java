@@ -18,6 +18,10 @@ public class DeadLetterPublisher {
 
     private static final String SELLER_NOTIFY_DLQ = "seller.notify.dlq";
 
+    private static final String ACCOUNT_EMAIL_RETRY = "account.email.retry";
+
+    private static final String ACCOUNT_EMAIL_DLQ = "account.email.dlq";
+
     private final RabbitTemplate rabbitTemplate;
 
     public DeadLetterPublisher(RabbitTemplate rabbitTemplate) {
@@ -33,6 +37,18 @@ public class DeadLetterPublisher {
         LOG.warn(
                 "Moved exhausted seller notification to {} messageId={}",
                 SELLER_NOTIFY_DLQ,
+                original.getMessageProperties().getMessageId());
+    }
+
+    public void moveAccountEmailToRetry(Message original) {
+        send(original, ACCOUNT_EMAIL_RETRY);
+    }
+
+    public void moveAccountEmailToDeadLetter(Message original) {
+        send(original, ACCOUNT_EMAIL_DLQ);
+        LOG.warn(
+                "Moved exhausted account email to {} messageId={}",
+                ACCOUNT_EMAIL_DLQ,
                 original.getMessageProperties().getMessageId());
     }
 

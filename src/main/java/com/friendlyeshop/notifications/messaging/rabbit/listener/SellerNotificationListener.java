@@ -1,11 +1,14 @@
 package com.friendlyeshop.notifications.messaging.rabbit.listener;
 
+import com.friendlyeshop.notifications.exception.InvalidSellerNotificationException;
 import com.friendlyeshop.notifications.messaging.rabbit.RetryAttempts;
 import com.friendlyeshop.notifications.messaging.rabbit.publisher.DeadLetterPublisher;
+import com.friendlyeshop.notifications.service.NotificationOutcome;
 import com.friendlyeshop.notifications.service.SellerNotificationService;
 import com.rabbitmq.client.Channel;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.core.Message;
@@ -16,6 +19,8 @@ import org.springframework.stereotype.Component;
 public class SellerNotificationListener {
 
     private static final Logger LOG = LoggerFactory.getLogger(SellerNotificationListener.class);
+
+    private static final String DEAD_LETTER_QUEUE = "seller.notify.dlq";
 
     private final SellerNotificationService sellerNotificationService;
 
@@ -37,14 +42,33 @@ public class SellerNotificationListener {
         long deliveryTag = message.getMessageProperties().getDeliveryTag();
         try {
             String body = new String(message.getBody(), StandardCharsets.UTF_8);
-            sellerNotificationService.process(message.getMessageProperties().getMessageId(), body);
-            channel.basicAck(deliveryTag, false);
+            NotificationOutcome outcome =
+                    sellerNotificationService.process(message.getMessageProperties().getMessageId(), body);
+            handleOutcome(message, channel, deliveryTag, outcome);
+        } catch (InvalidSellerNotificationException ignored) {
+            LOG.warn("Invalid seller notification message; moving message to {}", DEAD_LETTER_QUEUE);
+            publishAndAcknowledge(
+                    message, channel, deliveryTag, deadLetterPublisher::moveToDeadLetter);
         } catch (RuntimeException exception) {
-            handleFailure(message, channel, deliveryTag, exception);
+            handleTransientFailure(message, channel, deliveryTag, exception);
         }
     }
 
-    private void handleFailure(
+    private void handleOutcome(
+            Message message, Channel channel, long deliveryTag, NotificationOutcome outcome)
+            throws IOException {
+        if (outcome == NotificationOutcome.CONTACT_UNAVAILABLE) {
+            LOG.warn(
+                    "Seller notification contact is unavailable; moving message to {}",
+                    DEAD_LETTER_QUEUE);
+            publishAndAcknowledge(
+                    message, channel, deliveryTag, deadLetterPublisher::moveToDeadLetter);
+            return;
+        }
+        channel.basicAck(deliveryTag, false);
+    }
+
+    private void handleTransientFailure(
             Message message, Channel channel, long deliveryTag, RuntimeException exception)
             throws IOException {
         int attempt = retryAttempts.currentAttempt(message);
@@ -54,19 +78,27 @@ public class SellerNotificationListener {
                     attempt,
                     RetryAttempts.MAX_ATTEMPTS,
                     exception);
-            try {
-                deadLetterPublisher.moveToRetry(message);
-                channel.basicAck(deliveryTag, false);
-            } catch (RuntimeException publishFailure) {
-                channel.basicNack(deliveryTag, false, true);
-            }
+            publishAndAcknowledge(message, channel, deliveryTag, deadLetterPublisher::moveToRetry);
             return;
         }
         LOG.error(
-                "Seller notification processing exhausted {} attempts; moving message to the dead letter queue",
+                "Seller notification processing exhausted {} attempts; moving message to {}",
                 RetryAttempts.MAX_ATTEMPTS,
+                DEAD_LETTER_QUEUE,
                 exception);
-        deadLetterPublisher.moveToDeadLetter(message);
-        channel.basicAck(deliveryTag, false);
+        publishAndAcknowledge(
+                message, channel, deliveryTag, deadLetterPublisher::moveToDeadLetter);
+    }
+
+    private void publishAndAcknowledge(
+            Message message, Channel channel, long deliveryTag, Consumer<Message> publisher)
+            throws IOException {
+        try {
+            publisher.accept(message);
+            channel.basicAck(deliveryTag, false);
+        } catch (RuntimeException ignored) {
+            LOG.warn("Failed to publish seller notification message; requeueing delivery");
+            channel.basicNack(deliveryTag, false, true);
+        }
     }
 }

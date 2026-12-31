@@ -48,6 +48,15 @@ app:
   feed:
     replay-size: 100
     timeout-ms: 1800000
+  notifications:
+    whatsapp:
+      api-base-url: ${WHATSAPP_API_BASE_URL}
+      phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID}
+      access-token: ${WHATSAPP_ACCESS_TOKEN}
+      template-name: ${WHATSAPP_TEMPLATE_NAME}
+      template-language: ${WHATSAPP_TEMPLATE_LANGUAGE}
+    account-api-base-url: ${ACCOUNT_API_BASE_URL}
+    public-store-base-url: ${PUBLIC_STORE_BASE_URL}
   smtp:
     host: ${SMTP_HOST:localhost}
     port: ${SMTP_PORT:1025}
